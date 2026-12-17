@@ -168,26 +168,31 @@
                 <!-- Sorvetes (Organização por Freezer) -->
                 <div class="sub-group" id="sorvetes-section">
                     <div class="sorvetes-top-bar">
-                        <h4>🍦 Sorvetes</h4>
+                        <div class="sorvetes-title-row">
+                            <h4>🍦 Sorvetes</h4>
+                            <button type="button" id="btn-toggle-secao-sorvetes" class="freezer-toggle-btn tab-btn-active">Esconder</button>
+                        </div>
                         <div class="freezer-create-group">
                             <input type="text" id="novo-freezer-nome" placeholder="Nome do freezer (ex: Freezer 3 da cozinha)...">
                             <button type="button" id="btn-criar-freezer" class="btn-add-item">+ Criar Freezer</button>
                         </div>
                     </div>
 
-                    <!-- Consulta rápida: onde está cada sorvete e quantidade -->
-                    <div id="sorvetes-consulta-box" class="freezer-lookup-box">
-                        <div class="freezer-lookup-header">
-                            <strong class="freezer-lookup-title">🔎 LOCALIZAÇÃO E QUANTIDADE</strong>
-                            <input type="text" id="filtro-sorvete" class="freezer-lookup-filter" placeholder="Buscar sabor...">
+                    <div id="sorvetes-conteudo-colapsavel">
+                        <!-- Consulta rápida: onde está cada sorvete e quantidade -->
+                        <div id="sorvetes-consulta-box" class="freezer-lookup-box">
+                            <div class="freezer-lookup-header">
+                                <strong class="freezer-lookup-title">🔎 LOCALIZAÇÃO E QUANTIDADE</strong>
+                                <input type="text" id="filtro-sorvete" class="freezer-lookup-filter" placeholder="Buscar sabor...">
+                            </div>
+                            <div id="sorvetes-resumo-lista" class="freezer-lookup-list">
+                                <p class="empty-msg">Nenhum sorvete salvo ainda.</p>
+                            </div>
                         </div>
-                        <div id="sorvetes-resumo-lista" class="freezer-lookup-list">
-                            <p class="empty-msg">Nenhum sorvete salvo ainda.</p>
-                        </div>
-                    </div>
 
-                    <!-- Freezers renderizados dinamicamente pelo JS -->
-                    <div id="freezers-container"></div>
+                        <!-- Freezers renderizados dinamicamente pelo JS -->
+                        <div id="freezers-container"></div>
+                    </div>
                 </div>
             </div>
 
@@ -230,90 +235,4 @@
                         </div>
                         <div class="item-card">
                             <label for="taca_ouro_branco">Ouro Branco</label>
-                            <input type="number" id="taca_ouro_branco" data-name="Taça Ouro Branco" min="0" placeholder="0">
-                        </div>
-                        <div class="item-card">
-                            <label for="taca_morango">Morango</label>
-                            <input type="number" id="taca_morango" data-name="Taça Morango" min="0" placeholder="0">
-                        </div>
-                        <div class="item-card">
-                            <label for="taca_oreo">Oreo</label>
-                            <input type="number" id="taca_oreo" data-name="Taça Oreo" min="0" placeholder="0">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tortas -->
-                <div class="sub-group">
-                    <h4>Tortas</h4>
-                    <div class="items-grid">
-                        <div class="item-card">
-                            <label for="torta_maracuja">Maracujá</label>
-                            <input type="number" id="torta_maracuja" data-name="Torta Maracujá" min="0" placeholder="0">
-                        </div>
-                        <div class="item-card">
-                            <label for="torta_ninho_nutella">Ninho c/ Nutella</label>
-                            <input type="number" id="torta_ninho_nutella" data-name="Torta Ninho c/ Nutella" min="0" placeholder="0">
-                        </div>
-                        <div class="item-card">
-                            <label for="torta_sensacao">Sensação</label>
-                            <input type="number" id="torta_sensacao" data-name="Torta Sensação" min="0" placeholder="0">
-                        </div>
-                    </div>
-                    <!-- Área para novas tortas -->
-                    <div class="items-grid" id="custom-tortas"></div>
-                    <div class="add-custom-wrapper">
-                        <input type="text" id="add-torta-input" placeholder="Nova Torta...">
-                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('tortas', 'add-torta-input')">+ Adicionar Torta</button>
-                    </div>
-                </div>
-
-                <!-- Bolos -->
-                <div class="sub-group">
-                    <h4>Bolos</h4>
-                    <div class="items-grid">
-                        <div class="item-card">
-                            <label for="bolo_bem_casado">Bem Casado</label>
-                            <input type="number" id="bolo_bem_casado" data-name="Bolo Bem Casado" min="0" placeholder="0">
-                        </div>
-                    </div>
-                    <!-- Área para novos bolos -->
-                    <div class="items-grid" id="custom-bolos"></div>
-                    <div class="add-custom-wrapper">
-                        <input type="text" id="add-bolo-input" placeholder="Novo Bolo...">
-                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bolos', 'add-bolo-input')">+ Adicionar Bolo</button>
-                    </div>
-                </div>
-
-                <!-- Outros -->
-                <div class="sub-group">
-                    <h4>Outros</h4>
-                    <div class="items-grid">
-                        <div class="item-card">
-                            <label for="outro_pudim">Pudim</label>
-                            <input type="number" id="outro_pudim" data-name="Pudim" min="0" placeholder="0">
-                        </div>
-                        <div class="item-card">
-                            <label for="outro_donuts">Donuts</label>
-                            <input type="number" id="outro_donuts" data-name="Donuts" min="0" placeholder="0">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- BOTÕES DE AÇÃO -->
-            <div class="actions-wrapper">
-                <button type="button" id="btnWhatsapp" class="btn btn-whatsapp">📱 Enviar via WhatsApp</button>
-                <button type="button" id="btnSalvar" class="btn btn-salvar">💾 Salvar Apenas no Histórico</button>
-                <button type="button" id="btnLimpar" class="btn btn-limpar">🗑️ Limpar Campos</button>
-            </div>
-        </form>
-
-        <div class="back-home-container">
-            <a href="../PDP.html" class="back-btn">&larr; VOLTAR AO MENU DE SETORES</a>
-        </div>
-    </div>
-
-    <script src="estoque.js"></script>
-</body>
-</html>
+                            <input type="number" id="taca_ouro_br
