@@ -101,14 +101,14 @@ header h1 {
     padding: 8px 12px;
     border: 1px solid #333;
     border-radius: 4px;
-    position: relative; /* Essencial para posicionar o botão 'X' de exclusão */
+    position: relative;
 }
 
 .item-card label {
     font-size: 1.1rem;
     color: #aaa;
     margin-bottom: 4px;
-    padding-right: 20px; /* Espaço para o botão de excluir não encostar no texto */
+    padding-right: 20px;
     word-break: break-word;
 }
 
@@ -289,6 +289,242 @@ header h1 {
 .empty-msg {
     color: #666;
     font-style: italic;
+}
+
+/* Organização de Sorvetes por Freezer */
+.sorvetes-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.freezer-create-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.freezer-create-group input {
+    padding: 7px 10px;
+    border-radius: 4px;
+    border: 1px solid #00ffcc;
+    background: #000;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+}
+
+.freezer-create-group input:focus {
+    outline: none;
+    box-shadow: 0 0 8px #00ffcc;
+}
+
+.freezer-lookup-box {
+    background: rgba(0, 255, 204, 0.05);
+    border: 1px solid rgba(0, 255, 204, 0.35);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 15px;
+}
+
+.freezer-lookup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.freezer-lookup-title {
+    color: #00ffcc;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+}
+
+.freezer-lookup-filter {
+    padding: 5px 8px;
+    border-radius: 4px;
+    border: 1px solid #444;
+    background: #000;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 1.05rem;
+}
+
+.freezer-lookup-filter:focus {
+    outline: none;
+    border-color: #00ffcc;
+}
+
+.freezer-lookup-list {
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+    color: #e0e0e0;
+}
+
+.freezer-lookup-item {
+    margin-bottom: 4px;
+}
+
+.freezer-card {
+    border: 1px solid #00ffcc;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: rgba(12, 12, 18, 0.88);
+}
+
+.freezer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.freezer-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.freezer-name {
+    color: #00ffcc;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    font-size: 1rem;
+}
+
+.freezer-meta {
+    color: #aaa;
+    font-family: 'VT323', monospace;
+    font-size: 1.1rem;
+}
+
+.freezer-saved-badge {
+    color: #00ffcc;
+    font-size: 0.95rem;
+}
+
+.freezer-body {
+    margin-top: 12px;
+}
+
+.freezer-add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.freezer-sabor-input {
+    flex: 2;
+    min-width: 170px;
+    padding: 7px 10px;
+    border-radius: 4px;
+    border: 1px solid #555;
+    background: #000;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+}
+
+.freezer-sabor-input:focus {
+    outline: none;
+    border-color: #00ffcc;
+}
+
+.freezer-qtd-input {
+    width: 85px;
+    padding: 7px 8px;
+    border-radius: 4px;
+    border: 1px solid #555;
+    background: #000;
+    color: #00ffcc;
+    font-family: 'Orbitron', sans-serif;
+    text-align: center;
+}
+
+.freezer-qtd-input:focus {
+    outline: none;
+    border-color: #00ffcc;
+}
+
+.freezer-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.freezer-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 4px;
+    border: 1px solid #2a2a35;
+}
+
+.freezer-item-name {
+    flex: 1;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 1.15rem;
+}
+
+.freezer-item-qtd {
+    width: 75px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid #00ffcc;
+    background: #000;
+    color: #00ffcc;
+    font-family: 'Orbitron', sans-serif;
+    text-align: center;
+}
+
+.freezer-item-qtd:focus {
+    outline: none;
+    box-shadow: 0 0 8px #00ffcc;
+}
+
+.freezer-item-remove {
+    background: transparent;
+    border: 1px solid #ff4466;
+    color: #ff4466;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.freezer-item-remove:hover {
+    background: #ff4466;
+    color: #fff;
+}
+
+.freezer-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.freezer-btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    min-width: auto;
+    flex: 0 1 auto;
 }
 
 /* Botões da Ação Principal */
