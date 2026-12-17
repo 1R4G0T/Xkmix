@@ -124,7 +124,7 @@
                         </div>
                     </div>
                     <!-- Área para os novos hambúrgueres -->
-                    <div class="items-grid" id="custom-hamburgueres" style="margin-top: 10px;"></div>
+                    <div class="items-grid" id="custom-hamburgueres"></div>
                     <div class="add-custom-wrapper">
                         <input type="text" id="add-hamburguer-input" placeholder="Novo Hambúrguer...">
                         <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('hamburgueres', 'add-hamburguer-input')">+ Adicionar Hambúrguer</button>
@@ -135,7 +135,7 @@
             <!-- GELADOS -->
             <div class="section-box" data-category="GELADOS">
                 <h2 class="category-title">🍧 GELADOS</h2>
-                
+
                 <!-- Diversos -->
                 <div class="sub-group">
                     <h4>Diversos</h4>
@@ -158,24 +158,36 @@
                         </div>
                     </div>
                     <!-- Área para os novos gelados (permanentes) -->
-                    <div class="items-grid" id="custom-gelados" style="margin-top: 10px;"></div>
+                    <div class="items-grid" id="custom-gelados"></div>
                     <div class="add-custom-wrapper">
                         <input type="text" id="add-gelado-input" placeholder="Novo Gelado (Tijela/Copo)...">
                         <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('gelados', 'add-gelado-input')">+ Adicionar Gelado</button>
                     </div>
                 </div>
 
-                <!-- Sorvetes -->
-                <div class="sub-group">
-                    <h4>🍦 Sorvetes</h4>
-                    <!-- AQUI OS SORVETES APARECEM, E TEM BOTÃO DE EXCLUIR -->
-                    <div class="items-grid" id="container-sorvetes">
-                        <!-- Gerado Dinamicamente pelo JS -->
+                <!-- Sorvetes (Organização por Freezer) -->
+                <div class="sub-group" id="sorvetes-section">
+                    <div class="sorvetes-top-bar">
+                        <h4>🍦 Sorvetes</h4>
+                        <div class="freezer-create-group">
+                            <input type="text" id="novo-freezer-nome" placeholder="Nome do freezer (ex: Freezer 3 da cozinha)...">
+                            <button type="button" id="btn-criar-freezer" class="btn-add-item">+ Criar Freezer</button>
+                        </div>
                     </div>
-                    <div class="add-custom-wrapper">
-                        <input type="text" id="add-sorvete-input" placeholder="Novo Sabor de Sorvete...">
-                        <button type="button" class="btn-add-item" onclick="adicionarSorvete('add-sorvete-input')">+ Adicionar Sorvete</button>
+
+                    <!-- Consulta rápida: onde está cada sorvete e quantidade -->
+                    <div id="sorvetes-consulta-box" class="freezer-lookup-box">
+                        <div class="freezer-lookup-header">
+                            <strong class="freezer-lookup-title">🔎 LOCALIZAÇÃO E QUANTIDADE</strong>
+                            <input type="text" id="filtro-sorvete" class="freezer-lookup-filter" placeholder="Buscar sabor...">
+                        </div>
+                        <div id="sorvetes-resumo-lista" class="freezer-lookup-list">
+                            <p class="empty-msg">Nenhum sorvete salvo ainda.</p>
+                        </div>
                     </div>
+
+                    <!-- Freezers renderizados dinamicamente pelo JS -->
+                    <div id="freezers-container"></div>
                 </div>
             </div>
 
@@ -201,7 +213,7 @@
                         </div>
                     </div>
                     <!-- Área para novos bolos de pote -->
-                    <div class="items-grid" id="custom-bolo-pote" style="margin-top: 10px;"></div>
+                    <div class="items-grid" id="custom-bolo-pote"></div>
                     <div class="add-custom-wrapper">
                         <input type="text" id="add-bolo-pote-input" placeholder="Novo Sabor de Bolo de Pote...">
                         <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bolo_pote', 'add-bolo-pote-input')">+ Adicionar Bolo de Pote</button>
@@ -249,7 +261,7 @@
                         </div>
                     </div>
                     <!-- Área para novas tortas -->
-                    <div class="items-grid" id="custom-tortas" style="margin-top: 10px;"></div>
+                    <div class="items-grid" id="custom-tortas"></div>
                     <div class="add-custom-wrapper">
                         <input type="text" id="add-torta-input" placeholder="Nova Torta...">
                         <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('tortas', 'add-torta-input')">+ Adicionar Torta</button>
@@ -266,7 +278,7 @@
                         </div>
                     </div>
                     <!-- Área para novos bolos -->
-                    <div class="items-grid" id="custom-bolos" style="margin-top: 10px;"></div>
+                    <div class="items-grid" id="custom-bolos"></div>
                     <div class="add-custom-wrapper">
                         <input type="text" id="add-bolo-input" placeholder="Novo Bolo...">
                         <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bolos', 'add-bolo-input')">+ Adicionar Bolo</button>
