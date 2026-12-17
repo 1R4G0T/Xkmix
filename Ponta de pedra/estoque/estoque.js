@@ -2,6 +2,9 @@
 const STORAGE_KEY = "xkmix_estoque_anterior";
 const STORAGE_CUSTOM_KEY = "xkmix_estoque_custom_v4";
 const STORAGE_SORVETES_KEY = "xkmix_estoque_sorvetes_v1";
+const STORAGE_FREEZERS_KEY = "xkmix_freezers_sorvetes_v2";
+
+let estadoFreezers = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     const btnWhatsapp = document.getElementById("btnWhatsapp");
@@ -9,11 +12,36 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnLimpar = document.getElementById("btnLimpar");
     const btnCarregarHistorico = document.getElementById("btnCarregarHistorico");
 
-    // Renderiza os itens customizados e sorvetes salvos ao iniciar a página
+    const btnCriarFreezer = document.getElementById("btn-criar-freezer");
+    const novoFreezerNome = document.getElementById("novo-freezer-nome");
+    const filtroSorvete = document.getElementById("filtro-sorvete");
+
+    estadoFreezers = carregarEstadoFreezers();
+
+    // Renderiza os itens customizados e freezers de sorvetes ao iniciar
     renderizarItensCustomizados();
+    renderizarFreezers();
+    renderizarResumoSorvetes();
 
     // Carrega o histórico anterior registrado no painel superior
     carregarHistoricoAnterior();
+
+    if (btnCriarFreezer) {
+        btnCriarFreezer.addEventListener("click", criarFreezer);
+    }
+
+    if (novoFreezerNome) {
+        novoFreezerNome.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                criarFreezer();
+            }
+        });
+    }
+
+    if (filtroSorvete) {
+        filtroSorvete.addEventListener("input", renderizarResumoSorvetes);
+    }
 
     // Evento para preencher o formulário com a contagem anterior
     if (btnCarregarHistorico) {
@@ -23,7 +51,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Evento de Enviar WhatsApp
     btnWhatsapp.addEventListener("click", () => {
         const dados = capturarDadosFormulario();
-        
+
         if (dados.length === 0) {
             alert("Preencha ao menos um item do estoque antes de enviar!");
             return;
@@ -32,14 +60,14 @@ document.addEventListener("DOMContentLoaded", () => {
         salvarNoHistorico(dados);
         const mensagem = gerarMensagemWhatsApp(dados);
         const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(mensagem)}`;
-        
+
         window.open(url, "_blank");
     });
 
     // Evento de Apenas Salvar
     btnSalvar.addEventListener("click", () => {
         const dados = capturarDadosFormulario();
-        
+
         if (dados.length === 0) {
             alert("Preencha ao menos um item do estoque para salvar!");
             return;
@@ -57,6 +85,335 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 
+/* --- GERENCIAMENTO DE FREEZERS E SORVETES (ORGANIZAÇÃO + LOCALIZAÇÃO) --- */
+function freezersPadrao() {
+    let itensIniciais = [];
+    try {
+        const legados = JSON.parse(localStorage.getItem(STORAGE_SORVETES_KEY) || "[]");
+        if (Array.isArray(legados) && legados.length > 0) {
+            itensIniciais = legados.map((sabor, idx) => ({
+                id: `legado_${idx}_${Date.now()}`,
+                sabor: String(sabor).replace(/^sorvete (de )?/i, "").trim(),
+                quantidade: 0
+            }));
+        }
+    } catch (e) {
+        itensIniciais = [];
+    }
+
+    return {
+        freezers: [
+            {
+                id: "freezer_1",
+                nome: "Freezer 1",
+                aberto: true,
+                itens: itensIniciais
+            }
+        ]
+    };
+}
+
+function carregarEstadoFreezers() {
+    try {
+        const salvo = localStorage.getItem(STORAGE_FREEZERS_KEY);
+        if (!salvo) return freezersPadrao();
+        const parsed = JSON.parse(salvo);
+        if (!parsed || !Array.isArray(parsed.freezers) || parsed.freezers.length === 0) {
+            return freezersPadrao();
+        }
+        return parsed;
+    } catch (e) {
+        return freezersPadrao();
+    }
+}
+
+function salvarEstadoFreezers(freezerIdFeedback = null) {
+    if (!estadoFreezers) return;
+    localStorage.setItem(STORAGE_FREEZERS_KEY, JSON.stringify(estadoFreezers));
+    renderizarResumoSorvetes();
+
+    if (freezerIdFeedback) {
+        const badge = document.getElementById(`status-freezer-${freezerIdFeedback}`);
+        if (badge) {
+            badge.textContent = "✅ Salvo!";
+            setTimeout(() => {
+                badge.textContent = "";
+            }, 1800);
+        }
+    }
+}
+
+function criarFreezer() {
+    const inputNome = document.getElementById("novo-freezer-nome");
+    const nomeDigitado = (inputNome?.value || "").trim();
+    const proximoNum = estadoFreezers.freezers.length + 1;
+    const nomeFinal = nomeDigitado || `Freezer ${proximoNum}`;
+
+    const novoId = `freezer_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+    estadoFreezers.freezers.push({
+        id: novoId,
+        nome: nomeFinal,
+        aberto: true,
+        itens: []
+    });
+
+    if (inputNome) inputNome.value = "";
+    salvarEstadoFreezers();
+    renderizarFreezers();
+    document.getElementById(`novo-sabor-${novoId}`)?.focus();
+}
+
+function alternarFreezer(freezerId) {
+    const f = estadoFreezers.freezers.find(item => item.id === freezerId);
+    if (!f) return;
+    f.aberto = !f.aberto;
+    salvarEstadoFreezers();
+    renderizarFreezers();
+}
+
+function adicionarSorveteNoFreezer(freezerId, saborInput, qtdInput) {
+    const f = estadoFreezers.freezers.find(item => item.id === freezerId);
+    if (!f) return;
+
+    const saborBruto = (saborInput?.value || "").trim();
+    const saborLimpo = saborBruto.replace(/^sorvete (de )?/i, "").trim();
+    const qtd = Math.max(0, parseInt(qtdInput?.value, 10) || 0);
+
+    if (!saborLimpo) {
+        alert("Digite o sabor do sorvete!");
+        saborInput?.focus();
+        return;
+    }
+
+    const existente = f.itens.find(i => i.sabor.toLowerCase() === saborLimpo.toLowerCase());
+    if (existente) {
+        existente.quantidade += qtd > 0 ? qtd : 1;
+    } else {
+        f.itens.push({
+            id: `sorv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            sabor: saborLimpo,
+            quantidade: qtd > 0 ? qtd : 1
+        });
+    }
+
+    f.aberto = true;
+    if (saborInput) saborInput.value = "";
+    if (qtdInput) qtdInput.value = "";
+    salvarEstadoFreezers(freezerId);
+    renderizarFreezers();
+    document.getElementById(`novo-sabor-${freezerId}`)?.focus();
+}
+
+function atualizarQtdSorveteFreezer(freezerId, itemId, novaQtd) {
+    const f = estadoFreezers.freezers.find(item => item.id === freezerId);
+    if (!f) return;
+    const item = f.itens.find(i => i.id === itemId);
+    if (!item) return;
+    item.quantidade = Math.max(0, parseInt(novaQtd, 10) || 0);
+    salvarEstadoFreezers();
+}
+
+function removerSorveteUnicoFreezer(freezerId, itemId) {
+    const f = estadoFreezers.freezers.find(item => item.id === freezerId);
+    if (!f) return;
+    f.itens = f.itens.filter(i => i.id !== itemId);
+    salvarEstadoFreezers(freezerId);
+    renderizarFreezers();
+}
+
+function apagarSorvetesDoFreezer(freezerId) {
+    const f = estadoFreezers.freezers.find(item => item.id === freezerId);
+    if (!f) return;
+    if (confirm(`Deseja apagar todos os sorvetes apenas do "${f.nome}"?`)) {
+        f.itens = [];
+        salvarEstadoFreezers(freezerId);
+        renderizarFreezers();
+    }
+}
+
+function renderizarFreezers() {
+    const container = document.getElementById("freezers-container");
+    if (!container || !estadoFreezers) return;
+
+    container.innerHTML = "";
+
+    estadoFreezers.freezers.forEach(freezer => {
+        const totalUnidades = freezer.itens.reduce((acc, it) => acc + (parseInt(it.quantidade, 10) || 0), 0);
+
+        const box = document.createElement("div");
+        box.className = "freezer-card";
+
+        // Cabeçalho clicável para abrir/esconder
+        const header = document.createElement("div");
+        header.className = "freezer-header";
+
+        const infoLeft = document.createElement("div");
+        infoLeft.className = "freezer-title-group";
+        infoLeft.innerHTML = `
+            <span class="freezer-name">${freezer.aberto ? "▼" : "▶"} ${freezer.nome}</span>
+            <span class="freezer-meta">(${freezer.itens.length} sabor(es) • ${totalUnidades} un.)</span>
+            <span id="status-freezer-${freezer.id}" class="freezer-saved-badge"></span>
+        `;
+
+        const btnToggle = document.createElement("button");
+        btnToggle.type = "button";
+        btnToggle.className = "btn-add-item";
+        btnToggle.textContent = freezer.aberto ? "Esconder" : "Abrir";
+
+        header.appendChild(infoLeft);
+        header.appendChild(btnToggle);
+        header.addEventListener("click", () => alternarFreezer(freezer.id));
+        box.appendChild(header);
+
+        // Corpo do freezer
+        const body = document.createElement("div");
+        body.className = "freezer-body";
+        body.style.display = freezer.aberto ? "block" : "none";
+
+        // Linha para adicionar sabor + quantidade dentro deste freezer
+        const addBar = document.createElement("div");
+        addBar.className = "freezer-add-row";
+
+        const inputSabor = document.createElement("input");
+        inputSabor.type = "text";
+        inputSabor.id = `novo-sabor-${freezer.id}`;
+        inputSabor.className = "freezer-sabor-input";
+        inputSabor.placeholder = "Sabor (ex: Sorvete de chocolate)...";
+
+        const inputQtd = document.createElement("input");
+        inputQtd.type = "number";
+        inputQtd.min = "1";
+        inputQtd.className = "freezer-qtd-input";
+        inputQtd.placeholder = "Qtd";
+
+        const btnAdd = document.createElement("button");
+        btnAdd.type = "button";
+        btnAdd.className = "btn-add-item";
+        btnAdd.textContent = "+ Adicionar Sabor";
+        btnAdd.addEventListener("click", () => adicionarSorveteNoFreezer(freezer.id, inputSabor, inputQtd));
+
+        inputSabor.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                adicionarSorveteNoFreezer(freezer.id, inputSabor, inputQtd);
+            }
+        });
+
+        addBar.appendChild(inputSabor);
+        addBar.appendChild(inputQtd);
+        addBar.appendChild(btnAdd);
+        body.appendChild(addBar);
+
+        // Lista de sorvetes deste freezer
+        const lista = document.createElement("div");
+        lista.className = "freezer-items-list";
+
+        if (freezer.itens.length === 0) {
+            const vazio = document.createElement("div");
+            vazio.className = "empty-msg";
+            vazio.textContent = "Nenhum sorvete cadastrado neste freezer.";
+            lista.appendChild(vazio);
+        } else {
+            freezer.itens.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "freezer-item-row";
+
+                const label = document.createElement("span");
+                label.className = "freezer-item-name";
+                label.textContent = `Sorvete ${item.sabor}`;
+
+                const qtdInp = document.createElement("input");
+                qtdInp.type = "number";
+                qtdInp.min = "0";
+                qtdInp.className = "freezer-item-qtd";
+                qtdInp.value = item.quantidade;
+                qtdInp.addEventListener("input", (e) => {
+                    atualizarQtdSorveteFreezer(freezer.id, item.id, e.target.value);
+                });
+
+                const btnDel = document.createElement("button");
+                btnDel.type = "button";
+                btnDel.className = "freezer-item-remove";
+                btnDel.textContent = "X";
+                btnDel.title = "Excluir este sabor";
+                btnDel.addEventListener("click", () => removerSorveteUnicoFreezer(freezer.id, item.id));
+
+                row.appendChild(label);
+                row.appendChild(qtdInp);
+                row.appendChild(btnDel);
+                lista.appendChild(row);
+            });
+        }
+        body.appendChild(lista);
+
+        // Botões Salvar e Apagar apenas os sorvetes deste freezer
+        const actions = document.createElement("div");
+        actions.className = "freezer-footer";
+
+        const btnSaveFreezer = document.createElement("button");
+        btnSaveFreezer.type = "button";
+        btnSaveFreezer.className = "btn btn-salvar freezer-btn-sm";
+        btnSaveFreezer.textContent = "💾 Salvar";
+        btnSaveFreezer.addEventListener("click", () => salvarEstadoFreezers(freezer.id));
+
+        const btnClearFreezer = document.createElement("button");
+        btnClearFreezer.type = "button";
+        btnClearFreezer.className = "btn btn-limpar freezer-btn-sm";
+        btnClearFreezer.textContent = "🗑️ Apagar Sorvetes";
+        btnClearFreezer.addEventListener("click", () => apagarSorvetesDoFreezer(freezer.id));
+
+        actions.appendChild(btnSaveFreezer);
+        actions.appendChild(btnClearFreezer);
+        body.appendChild(actions);
+
+        box.appendChild(body);
+        container.appendChild(box);
+    });
+}
+
+function renderizarResumoSorvetes() {
+    const resumoEl = document.getElementById("sorvetes-resumo-lista");
+    if (!resumoEl || !estadoFreezers) return;
+
+    const filtro = (document.getElementById("filtro-sorvete")?.value || "").trim().toLowerCase();
+    const mapa = new Map();
+
+    estadoFreezers.freezers.forEach(freezer => {
+        freezer.itens.forEach(item => {
+            const qtd = parseInt(item.quantidade, 10) || 0;
+            if (qtd <= 0) return;
+            const saborLimpo = item.sabor.trim();
+            const chave = saborLimpo.toLowerCase();
+            if (!mapa.has(chave)) {
+                mapa.set(chave, {
+                    sabor: saborLimpo,
+                    total: 0,
+                    locais: []
+                });
+            }
+            const entry = mapa.get(chave);
+            entry.total += qtd;
+            entry.locais.push(`${freezer.nome} (${qtd})`);
+        });
+    });
+
+    const lista = Array.from(mapa.values())
+        .filter(e => !filtro || e.sabor.toLowerCase().includes(filtro))
+        .sort((a, b) => a.sabor.localeCompare(b.sabor, "pt-BR"));
+
+    if (lista.length === 0) {
+        resumoEl.innerHTML = filtro
+            ? `<p class="empty-msg">Nenhum sorvete encontrado para "${document.getElementById("filtro-sorvete").value}".</p>`
+            : `<p class="empty-msg">Nenhum sorvete salvo ainda.</p>`;
+        return;
+    }
+
+    resumoEl.innerHTML = lista
+        .map(e => `<div class="freezer-lookup-item">🍦 <strong>Sorvete ${e.sabor}</strong> — Total: <strong>${e.total} un.</strong> | Onde está: <strong>${e.locais.join(", ")}</strong></div>`)
+        .join("");
+}
+
 /* --- PREENCHE O FORMULÁRIO COM O HISTÓRICO SALVO --- */
 function recarregarHistoricoParaFormulario() {
     const salvo = localStorage.getItem(STORAGE_KEY);
@@ -71,10 +428,7 @@ function recarregarHistoricoParaFormulario() {
         return;
     }
 
-    // Garante que os containers dinâmicos já estão montados
     renderizarItensCustomizados();
-
-    // Limpa o formulário antes de aplicar a contagem antiga
     limparFormulario();
 
     const mapaHistorico = {};
@@ -113,21 +467,21 @@ function adicionarItemCustomizado(categoria, inputId) {
 
     const custom = obterCustomizados();
     if (!custom[categoria]) custom[categoria] = [];
-    
+
     let label = valor;
     let name = valor;
 
     if (categoria === "bolo_pote") {
-        label = valor.replace(/^bolo de pote\s*/i, '');
+        label = valor.replace(/^bolo de pote\s*/i, "");
         name = valor.toLowerCase().startsWith("bolo de pote") ? valor : `Bolo de Pote ${valor}`;
     } else if (categoria === "tortas") {
-        label = valor.replace(/^torta\s*/i, '');
+        label = valor.replace(/^torta\s*/i, "");
         name = valor.toLowerCase().startsWith("torta") ? valor : `Torta ${valor}`;
     } else if (categoria === "bolos") {
-        label = valor.replace(/^bolo\s*/i, '');
+        label = valor.replace(/^bolo\s*/i, "");
         name = valor.toLowerCase().startsWith("bolo") ? valor : `Bolo ${valor}`;
     } else if (categoria === "hamburgueres" && !valor.toUpperCase().startsWith("X-")) {
-        name = valor; 
+        name = valor;
     }
 
     const itemObj = { label, name };
@@ -154,43 +508,7 @@ function removerItemCustomizado(categoria, index) {
     }
 }
 
-/* --- GERENCIAMENTO DE SORVETES (ADICIONAR E EXCLUIR) --- */
-function obterSorvetes() {
-    const salvo = localStorage.getItem(STORAGE_SORVETES_KEY);
-    return salvo ? JSON.parse(salvo) : [];
-}
-
-function adicionarSorvete(inputId) {
-    const input = document.getElementById(inputId);
-    const valor = input.value.trim();
-
-    if (!valor) {
-        alert("Digite o sabor do sorvete!");
-        return;
-    }
-
-    const sorvetes = obterSorvetes();
-    const saborFormatado = valor.replace(/^sorvete (de )?/i, '');
-
-    if (!sorvetes.includes(saborFormatado)) {
-        sorvetes.push(saborFormatado);
-        localStorage.setItem(STORAGE_SORVETES_KEY, JSON.stringify(sorvetes));
-    }
-
-    input.value = "";
-    renderizarItensCustomizados();
-}
-
-function removerSorvete(nome) {
-    if (confirm(`Deseja remover o sorvete "${nome}" da lista?`)) {
-        let sorvetes = obterSorvetes();
-        sorvetes = sorvetes.filter(s => s !== nome);
-        localStorage.setItem(STORAGE_SORVETES_KEY, JSON.stringify(sorvetes));
-        renderizarItensCustomizados();
-    }
-}
-
-/* --- RENDERIZA OS ITENS CUSTOMIZADOS E SORVETES NA TELA --- */
+/* --- RENDERIZA OS ITENS CUSTOMIZADOS NA TELA --- */
 function renderizarItensCustomizados() {
     const custom = obterCustomizados();
 
@@ -207,8 +525,7 @@ function renderizarItensCustomizados() {
         if (!container) return;
 
         const listaNovos = custom[cfg.key] || [];
-        
-        // Preserva valores digitados caso já estivessem preenchidos
+
         const valoresAtuais = {};
         container.querySelectorAll("input[type='number']").forEach(inp => {
             if (inp.value) valoresAtuais[inp.getAttribute("data-name")] = inp.value;
@@ -230,37 +547,6 @@ function renderizarItensCustomizados() {
 
         container.innerHTML = html;
     });
-
-    // Renderiza Sorvetes
-    const containerSorvetes = document.getElementById("container-sorvetes");
-    if (containerSorvetes) {
-        const sorvetes = obterSorvetes();
-        const valoresSorvete = {};
-        containerSorvetes.querySelectorAll("input[type='number']").forEach(inp => {
-            if (inp.value) valoresSorvete[inp.getAttribute("data-name")] = inp.value;
-        });
-
-        let htmlSorvetes = "";
-        sorvetes.forEach((sabor, idx) => {
-            const inputId = `sorvete_${idx}`;
-            const fullName = `Sorvete de ${sabor}`;
-            const val = valoresSorvete[fullName] || "";
-
-            htmlSorvetes += `
-                <div class="item-card">
-                    <button type="button" class="btn-delete-item" onclick="removerSorvete('${sabor}')" title="Excluir Sorvete">X</button>
-                    <label for="${inputId}">Sorvete ${sabor}</label>
-                    <input type="number" id="${inputId}" data-name="${fullName}" min="0" placeholder="0" value="${val}">
-                </div>
-            `;
-        });
-
-        if (sorvetes.length === 0) {
-            htmlSorvetes = '<p style="color: #666; font-style: italic; grid-column: 1 / -1;">Nenhum sorvete cadastrado.</p>';
-        }
-
-        containerSorvetes.innerHTML = htmlSorvetes;
-    }
 }
 
 /* --- CAPTURA DE DADOS E HISTÓRICO --- */
@@ -269,6 +555,8 @@ function capturarDadosFormulario() {
     const resultado = [];
 
     inputs.forEach(input => {
+        if (input.closest("#freezers-container")) return;
+
         const valor = parseInt(input.value) || 0;
         if (valor > 0) {
             let categoria = input.getAttribute("data-category");
@@ -291,12 +579,28 @@ function capturarDadosFormulario() {
         }
     });
 
+    // Inclui sorvetes salvos por freezer na contagem/WhatsApp
+    if (estadoFreezers && Array.isArray(estadoFreezers.freezers)) {
+        estadoFreezers.freezers.forEach(freezer => {
+            freezer.itens.forEach(item => {
+                const qtd = parseInt(item.quantidade, 10) || 0;
+                if (qtd > 0) {
+                    resultado.push({
+                        categoria: "🍧 GELADOS (SORVETES)",
+                        nome: `Sorvete ${item.sabor} [${freezer.nome}]`,
+                        qtd
+                    });
+                }
+            });
+        });
+    }
+
     return resultado;
 }
 
 function salvarNoHistorico(dados) {
     const agora = new Date();
-    const dataFormatada = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dataFormatada = agora.toLocaleDateString("pt-BR") + " às " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
     const objetoHistorico = {
         data: dataFormatada,
@@ -335,7 +639,7 @@ function carregarHistoricoAnterior() {
                 <div class="history-cat-title">${catNome.toUpperCase()}</div>
                 <div class="history-grid">
         `;
-        
+
         itens.forEach(item => {
             html += `
                 <div class="history-item">
@@ -356,12 +660,16 @@ function carregarHistoricoAnterior() {
 
 function limparFormulario() {
     const inputs = document.querySelectorAll("#estoqueForm input[type='number']");
-    inputs.forEach(input => input.value = "");
+    inputs.forEach(input => {
+        if (!input.closest("#freezers-container")) {
+            input.value = "";
+        }
+    });
 }
 
 function gerarMensagemWhatsApp(dados) {
     const agora = new Date();
-    const dataHora = agora.toLocaleDateString('pt-BR') + ' - ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const dataHora = agora.toLocaleDateString("pt-BR") + " - " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
     let texto = `📦 *CONTAGEM DE ESTOQUE - XKMIX (PDP)*\n`;
     texto += `📅 *Data:* ${dataHora}\n`;
