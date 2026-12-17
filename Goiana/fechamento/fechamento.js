@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     // ----------------------------------------------------
-    // 1. LÓGICA DO MODO COMPLETO
+    // 1. LÓGICA DO MODO COMPLETO (INTACTO)
     // ----------------------------------------------------
     const sysDinheiro = document.getElementById('sysDinheiro');
     const sysPix = document.getElementById('sysPix');
@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const caixaPix = document.getElementById('caixaPix');
     const caixaEnvelope = document.getElementById('caixaEnvelope');
     const caixaProximoDia = document.getElementById('caixaProximoDia');
-    
+
     const sangriasList = document.getElementById('sangriasList');
     const addSangriaBtn = document.getElementById('addSangriaBtn');
 
@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const diffPix = manPix && manPix.value !== '' ? parseFloat(manPix.value) : (totalPixInf - sPix);
             const diffCartao = manCartao && manCartao.value !== '' ? parseFloat(manCartao.value) : ((mCredito + mDebito) - sCartao);
 
-            let mensagem = `*XKMIX - FECHAMENTO DE CAIXA (GN)*\n`;
+            let mensagem = `*XKMIX - FECHAMENTO DE CAIXA (Goiania)*\n`;
             mensagem += `📅 *Data:* ${new Date().toLocaleDateString('pt-BR')}\n\n`;
             mensagem += `📊 *DADOS DO SISTEMA:*\n`;
             mensagem += `• Dinheiro: R$ ${sDinheiro.toFixed(2)}\n`;
@@ -191,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             mensagem += `• Total PIX no Caixa: R$ ${cPix.toFixed(2)}\n`;
             mensagem += `• Dinheiro no Envelope: R$ ${cEnvelope.toFixed(2)}\n`;
             mensagem += `• Caixa Dia Seguinte: R$ ${cProximoDia.toFixed(2)}\n`;
-            
+
             if (sangriasDesc.length > 0) {
                 mensagem += `• Sangrias (Registro - Total: R$ ${totalSangrias.toFixed(2)}):\n` + sangriasDesc.join('\n') + `\n`;
             } else {
@@ -232,9 +232,44 @@ document.addEventListener('DOMContentLoaded', () => {
     const simpObs = document.getElementById('simpObs');
     const diffAlertBoxSimp = document.getElementById('diffAlertBoxSimp');
     const sendWhatsappSimp = document.getElementById('sendWhatsappSimp');
-    
+
     const sangriasListSimp = document.getElementById('sangriasListSimp');
     const addSangriaSimpBtn = document.getElementById('addSangriaSimpBtn');
+
+    let ultimoCampoDivisao = 'envelope';
+
+    function lerNumero(el) {
+        if (!el || el.value === '') return 0;
+        const n = parseFloat(String(el.value).replace(',', '.'));
+        return Number.isNaN(n) ? 0 : n;
+    }
+
+    function sincronizarDivisaoCaixa(origem) {
+        if (origem) {
+            ultimoCampoDivisao = origem;
+        }
+        if (!simpTotalCaixa || !simpEnvelope || !simpProximoVal) return;
+
+        const temTotal = simpTotalCaixa.value !== '';
+        const temEnvelope = simpEnvelope.value !== '';
+        const temProximo = simpProximoVal.value !== '';
+
+        if (!temTotal && !temEnvelope && !temProximo) {
+            return;
+        }
+
+        const totalCaixa = lerNumero(simpTotalCaixa);
+
+        if (ultimoCampoDivisao === 'envelope') {
+            if (!temEnvelope) return;
+            const env = lerNumero(simpEnvelope);
+            simpProximoVal.value = (totalCaixa - env).toFixed(2);
+        } else {
+            if (!temProximo) return;
+            const prox = lerNumero(simpProximoVal);
+            simpEnvelope.value = (totalCaixa - prox).toFixed(2);
+        }
+    }
 
     if (addSangriaSimpBtn && sangriasListSimp) {
         addSangriaSimpBtn.addEventListener('click', () => {
@@ -246,32 +281,53 @@ document.addEventListener('DOMContentLoaded', () => {
                 <input type="number" class="sangria-val" step="0.01" placeholder="R$" style="flex: 1; background: #000; border: 1px solid #ff0055; color: #00ffcc; font-family: 'Orbitron', sans-serif; padding: 6px; text-align: center; border-radius: 4px;">
                 <button type="button" class="btn-remove-row" style="background: #ff0055; color: #fff; border: none; border-radius: 4px; padding: 6px 10px; cursor: pointer; font-weight: bold;">X</button>
             `;
-            div.querySelector('.btn-remove-row').addEventListener('click', () => { div.remove(); calcularSimples(); });
-            div.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calcularSimples));
+            div.querySelector('.btn-remove-row').addEventListener('click', () => {
+                div.remove();
+                calcularSimples();
+            });
+            div.querySelectorAll('input').forEach(inp => {
+                inp.addEventListener('input', calcularSimples);
+                inp.addEventListener('change', calcularSimples);
+            });
             sangriasListSimp.appendChild(div);
         });
     }
 
-    [simpSysTotal, simpInicio, simpTotalCaixa, simpEnvelope].forEach(inp => {
-        if (inp) inp.addEventListener('input', calcularSimples);
+    ['input', 'change'].forEach(evt => {
+        simpEnvelope?.addEventListener(evt, () => {
+            sincronizarDivisaoCaixa('envelope');
+            calcularSimples();
+        });
+
+        simpProximoVal?.addEventListener(evt, () => {
+            sincronizarDivisaoCaixa('proximo');
+            calcularSimples();
+        });
+
+        simpTotalCaixa?.addEventListener(evt, () => {
+            sincronizarDivisaoCaixa();
+            calcularSimples();
+        });
+
+        simpSysTotal?.addEventListener(evt, calcularSimples);
     });
 
     function calcularSimples() {
         if (!diffAlertBoxSimp) return 0;
-        const sys = parseFloat(simpSysTotal?.value) || 0;
-        const inicio = parseFloat(simpInicio?.value) || 0;
-        const caixa = parseFloat(simpTotalCaixa?.value) || 0;
+        const sys = lerNumero(simpSysTotal);
+        const totalCaixa = lerNumero(simpTotalCaixa);
 
         let totalSangrias = 0;
         sangriasListSimp?.querySelectorAll('.sangria-val').forEach(v => {
-            totalSangrias += parseFloat(v.value) || 0;
+            totalSangrias += lerNumero(v);
         });
 
-        const esperado = inicio + sys - totalSangrias;
-        const diferenca = caixa - esperado;
+        const esperado = sys - totalSangrias;
+        const diferenca = totalCaixa - esperado;
 
-        if (sys === 0 && caixa === 0) {
+        if (simpSysTotal?.value === '' && simpTotalCaixa?.value === '' && totalSangrias === 0) {
             diffAlertBoxSimp.className = 'diff-box neutral';
+            diffAlertBoxSimp.style.color = '';
             diffAlertBoxSimp.innerText = 'Preencha os valores para calcular a sobra ou falta.';
             return diferenca;
         }
@@ -294,11 +350,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (sendWhatsappSimp) {
         sendWhatsappSimp.addEventListener('click', () => {
-            const sys = parseFloat(simpSysTotal?.value) || 0;
-            const inicio = parseFloat(simpInicio?.value) || 0;
-            const caixa = parseFloat(simpTotalCaixa?.value) || 0;
-            const envelope = parseFloat(simpEnvelope?.value) || 0;
-            const proximoVal = parseFloat(simpProximoVal?.value) || 0;
+            sincronizarDivisaoCaixa();
+            const sys = lerNumero(simpSysTotal);
+            const inicio = lerNumero(simpInicio);
+            const caixa = lerNumero(simpTotalCaixa);
+            const envelope = lerNumero(simpEnvelope);
+            const proximoVal = lerNumero(simpProximoVal);
             const proximoData = simpProximoData?.value.trim() || 'Não informada';
             const obs = simpObs?.value.trim();
 
@@ -309,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 sangriasTexto = '\n*Sangrias:*\n';
                 rows.forEach(r => {
                     const desc = r.querySelector('.sangria-desc')?.value.trim() || 'Retirada';
-                    const val = parseFloat(r.querySelector('.sangria-val')?.value) || 0;
+                    const val = lerNumero(r.querySelector('.sangria-val'));
                     totalSangrias += val;
                     sangriasTexto += `• ${desc}: R$ ${val.toFixed(2)}\n`;
                 });
@@ -325,14 +382,14 @@ document.addEventListener('DOMContentLoaded', () => {
             msg += `• *Total no caixa:* R$ ${caixa.toFixed(2)}\n`;
             msg += `• *Envelope:* R$ ${envelope.toFixed(2)}\n`;
             msg += `• *Caixa do dia seguinte:* R$ ${proximoVal.toFixed(2)} (${proximoData})\n`;
-            
+
             if (sangriasTexto) {
                 msg += sangriasTexto;
                 msg += `_Total Sangrias:_ R$ ${totalSangrias.toFixed(2)}\n`;
             } else {
                 msg += `• *Sangrias:* Nenhuma\n`;
             }
-            
+
             msg += `• *Quanto passou ou quanto sobrou:* ${statusDif}\n`;
             if (obs) msg += `• *Obs:* ${obs}\n`;
             msg += `-----------------------------------`;
