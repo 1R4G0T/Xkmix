@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>XKMIX - Pedido de Insumos</title>
+    <!-- Importação de Fontes -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=VT323&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="pedido.css">
+    <!-- Arquivo CSS Separado -->
+    <link rel="stylesheet" href="pedidos.css">
 </head>
 <body>
     <div class="scanlines"></div>
@@ -13,88 +15,154 @@
 
     <header>
         <h1>PEDIDO DE INSUMOS</h1>
-        <p class="subtitle">// SELEÇÃO E REPOSIÇÃO DE ESTOQUE //</p>
+        <p class="subtitle">// SELEÇÃO E REPOSIÇÃO DE ESTOQUE (TJ) //</p>
     </header>
 
     <div class="main-container">
+
+        <!-- CONTROLE RÁPIDO PARA DEIXAR A TELA LIMPA -->
+        <div class="toolbar-clean">
+            <button type="button" id="btnToggleTodasAbas" class="toggle-aba-btn tab-btn-active">
+                🙈 Esconder Todas as Abas
+            </button>
+        </div>
+
         <form id="pedidosForm">
 
             <!-- 🍦 CREMES -->
-            <div class="section-box">
-                <h2 class="category-title">🍦 CREMES</h2>
-                <div class="items-grid" id="container-cremes">
-                    <!-- Gerado Dinamicamente pelo JS -->
+            <div class="section-box" data-category="CREMES">
+                <div class="section-header-row">
+                    <h2 class="category-title">🍦 CREMES</h2>
+                    <button type="button" class="toggle-aba-btn tab-btn-active" data-target="aba-cremes">Esconder</button>
                 </div>
-                <div class="add-custom-wrapper">
-                    <input type="text" id="add-creme-input" placeholder="Novo Creme...">
-                    <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('cremes', 'add-creme-input')">+ Adicionar Creme</button>
+
+                <div id="aba-cremes" class="collapsible-content">
+                    <div class="items-grid" id="container-cremes">
+                        <!-- Gerado Dinamicamente pelo JS -->
+                    </div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-creme-input" placeholder="Novo Creme...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('cremes', 'add-creme-input')">+ Adicionar Creme</button>
+                    </div>
                 </div>
             </div>
 
             <!-- 🍬 COMPLEMENTOS -->
-            <div class="section-box">
-                <h2 class="category-title">🍬 COMPLEMENTOS</h2>
-                
-                <div class="sub-group">
-                    <h4>Balas Fini</h4>
-                    <div class="items-grid" id="container-fini">
-                        <!-- Gerado Dinamicamente pelo JS -->
-                    </div>
-                    <div class="add-custom-wrapper">
-                        <input type="text" id="add-fini-input" placeholder="Nova Fini...">
-                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('fini', 'add-fini-input')">+ Adicionar Fini</button>
-                    </div>
+            <div class="section-box" data-category="COMPLEMENTOS">
+                <div class="section-header-row">
+                    <h2 class="category-title">🍬 COMPLEMENTOS</h2>
+                    <button type="button" class="toggle-aba-btn tab-btn-active" data-target="aba-complementos">Esconder</button>
                 </div>
 
-                <div class="sub-group">
-                    <h4>Outros Complementos</h4>
-                    <div class="items-grid" id="container-complementos">
-                        <!-- Gerado Dinamicamente pelo JS -->
+                <div id="aba-complementos" class="collapsible-content">
+                    <!-- Subgrupo: Balas Fini -->
+                    <div class="sub-group">
+                        <div class="sub-header-row">
+                            <h4>Balas Fini</h4>
+                            <button type="button" class="toggle-aba-btn tab-btn-active" data-target="sub-fini">Esconder</button>
+                        </div>
+                        <div id="sub-fini" class="collapsible-content">
+                            <div class="items-grid" id="container-fini">
+                                <!-- Gerado Dinamicamente pelo JS -->
+                            </div>
+                            <div class="add-custom-wrapper">
+                                <input type="text" id="add-fini-input" placeholder="Nova Fini...">
+                                <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('fini', 'add-fini-input')">+ Adicionar Fini</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="add-custom-wrapper">
-                        <input type="text" id="add-complemento-input" placeholder="Novo Complemento...">
-                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('complementos', 'add-complemento-input')">+ Adicionar Complemento</button>
+
+                    <!-- Subgrupo: Frutas -->
+                    <div class="sub-group">
+                        <div class="sub-header-row">
+                            <h4>🍓 Frutas</h4>
+                            <button type="button" class="toggle-aba-btn tab-btn-active" data-target="sub-frutas">Esconder</button>
+                        </div>
+                        <div id="sub-frutas" class="collapsible-content">
+                            <div class="items-grid" id="container-frutas">
+                                <!-- Gerado Dinamicamente pelo JS -->
+                            </div>
+                            <div class="add-custom-wrapper">
+                                <input type="text" id="add-fruta-input" placeholder="Nova Fruta...">
+                                <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('frutas', 'add-fruta-input')">+ Adicionar Fruta</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subgrupo: Outros Complementos -->
+                    <div class="sub-group">
+                        <div class="sub-header-row">
+                            <h4>Outros Complementos</h4>
+                            <button type="button" class="toggle-aba-btn tab-btn-active" data-target="sub-complementos">Esconder</button>
+                        </div>
+                        <div id="sub-complementos" class="collapsible-content">
+                            <div class="items-grid" id="container-complementos">
+                                <!-- Gerado Dinamicamente pelo JS -->
+                            </div>
+                            <div class="add-custom-wrapper">
+                                <input type="text" id="add-complemento-input" placeholder="Novo Complemento...">
+                                <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('complementos', 'add-complemento-input')">+ Adicionar Complemento</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- 🥤 DESCARTÁVEIS -->
-            <div class="section-box">
-                <h2 class="category-title">🥤 DESCARTÁVEIS</h2>
-                <div class="items-grid" id="container-descartaveis">
-                    <!-- Gerado Dinamicamente pelo JS -->
+            <div class="section-box" data-category="DESCARTÁVEIS">
+                <div class="section-header-row">
+                    <h2 class="category-title">🥤 DESCARTÁVEIS</h2>
+                    <button type="button" class="toggle-aba-btn tab-btn-active" data-target="aba-descartaveis">Esconder</button>
                 </div>
-                <div class="add-custom-wrapper">
-                    <input type="text" id="add-descartavel-input" placeholder="Novo Descartável...">
-                    <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('descartaveis', 'add-descartavel-input')">+ Adicionar Descartável</button>
+
+                <div id="aba-descartaveis" class="collapsible-content">
+                    <div class="items-grid" id="container-descartaveis">
+                        <!-- Gerado Dinamicamente pelo JS -->
+                    </div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-descartavel-input" placeholder="Novo Descartável...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('descartaveis', 'add-descartavel-input')">+ Adicionar Descartável</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 🧹 LIMPEZA -->
-            <div class="section-box">
-                <h2 class="category-title">🧹 MATERIAIS DE LIMPEZA</h2>
-                <div class="items-grid" id="container-limpeza">
-                    <!-- Gerado Dinamicamente pelo JS -->
+            <!-- 🧹 MATERIAIS DE LIMPEZA -->
+            <div class="section-box" data-category="MATERIAIS DE LIMPEZA">
+                <div class="section-header-row">
+                    <h2 class="category-title">🧹 MATERIAIS DE LIMPEZA</h2>
+                    <button type="button" class="toggle-aba-btn tab-btn-active" data-target="aba-limpeza">Esconder</button>
                 </div>
-                <div class="add-custom-wrapper">
-                    <input type="text" id="add-limpeza-input" placeholder="Novo Item de Limpeza...">
-                    <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('limpeza', 'add-limpeza-input')">+ Adicionar Item Limpeza</button>
+
+                <div id="aba-limpeza" class="collapsible-content">
+                    <div class="items-grid" id="container-limpeza">
+                        <!-- Gerado Dinamicamente pelo JS -->
+                    </div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-limpeza-input" placeholder="Novo Item de Limpeza...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('limpeza', 'add-limpeza-input')">+ Adicionar Item Limpeza</button>
+                    </div>
                 </div>
             </div>
 
             <!-- 🥤 BEBIDAS -->
-            <div class="section-box">
-                <h2 class="category-title">🥤 BEBIDAS</h2>
-                <div class="items-grid" id="container-bebidas">
-                    <!-- Gerado Dinamicamente pelo JS -->
+            <div class="section-box" data-category="BEBIDAS">
+                <div class="section-header-row">
+                    <h2 class="category-title">🥤 BEBIDAS</h2>
+                    <button type="button" class="toggle-aba-btn tab-btn-active" data-target="aba-bebidas">Esconder</button>
                 </div>
-                <div class="add-custom-wrapper">
-                    <input type="text" id="add-bebida-input" placeholder="Nova Bebida...">
-                    <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bebidas', 'add-bebida-input')">+ Adicionar Bebida</button>
+
+                <div id="aba-bebidas" class="collapsible-content">
+                    <div class="items-grid" id="container-bebidas">
+                        <!-- Gerado Dinamicamente pelo JS -->
+                    </div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-bebida-input" placeholder="Nova Bebida...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bebidas', 'add-bebida-input')">+ Adicionar Bebida</button>
+                    </div>
                 </div>
             </div>
 
-            <!-- BOTOES DE AÇÃO -->
+            <!-- BOTÕES DE AÇÃO -->
             <div class="actions-wrapper">
                 <button type="button" id="btnWhatsapp" class="btn btn-whatsapp">📱 Enviar Pedido via WhatsApp</button>
                 <button type="button" id="btnLimpar" class="btn btn-limpar">🗑️ Desmarcar Todos</button>
@@ -106,6 +174,7 @@
         </div>
     </div>
 
-    <script src="pedido.js"></script>
+    <!-- Arquivo JS Separado -->
+    <script src="pedidos.js"></script>
 </body>
 </html>
