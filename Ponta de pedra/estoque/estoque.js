@@ -3,14 +3,19 @@ const STORAGE_KEY = "xkmix_estoque_anterior";
 const STORAGE_CUSTOM_KEY = "xkmix_estoque_custom_v4";
 const STORAGE_SORVETES_KEY = "xkmix_estoque_sorvetes_v1";
 const STORAGE_FREEZERS_KEY = "xkmix_freezers_sorvetes_v2";
+const STORAGE_ABAS_KEY = "xkmix_abas_colapsaveis_v1";
 
 let estadoFreezers = null;
+let modoAtual = "geral";
 
 document.addEventListener("DOMContentLoaded", () => {
     const btnWhatsapp = document.getElementById("btnWhatsapp");
     const btnSalvar = document.getElementById("btnSalvar");
     const btnLimpar = document.getElementById("btnLimpar");
     const btnCarregarHistorico = document.getElementById("btnCarregarHistorico");
+
+    const btnModoGeral = document.getElementById("btnModoGeral");
+    const btnModoSorvete = document.getElementById("btnModoSorvete");
 
     const btnCriarFreezer = document.getElementById("btn-criar-freezer");
     const novoFreezerNome = document.getElementById("novo-freezer-nome");
@@ -19,11 +24,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     estadoFreezers = carregarEstadoFreezers();
 
+    // Alternância entre Estoque Geral e Estoque de Sorvete
+    if (btnModoGeral) {
+        btnModoGeral.addEventListener("click", () => trocarModoEstoque("geral"));
+    }
+    if (btnModoSorvete) {
+        btnModoSorvete.addEventListener("click", () => trocarModoEstoque("sorvete"));
+    }
+
+    // Botões Esconder / Mostrar em todas as abas e sub-abas do Estoque Geral
+    configurarBotoesEsconder();
+
     // Renderiza os itens customizados e freezers de sorvetes ao iniciar
     renderizarItensCustomizados();
     atualizarBotaoSecaoSorvetes();
     renderizarFreezers();
     renderizarResumoSorvetes();
+    trocarModoEstoque(modoAtual);
 
     // Carrega o histórico anterior registrado no painel superior
     carregarHistoricoAnterior();
@@ -90,6 +107,71 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+
+/* --- DIVISÃO PRINCIPAL: ESTOQUE GERAL vs ESTOQUE DE SORVETE --- */
+function trocarModoEstoque(modo) {
+    modoAtual = modo === "sorvete" ? "sorvete" : "geral";
+
+    const areaGeral = document.getElementById("areaEstoqueGeral");
+    const areaSorvete = document.getElementById("areaEstoqueSorvete");
+    const btnGeral = document.getElementById("btnModoGeral");
+    const btnSorvete = document.getElementById("btnModoSorvete");
+
+    if (areaGeral) {
+        areaGeral.style.display = modoAtual === "geral" ? "block" : "none";
+    }
+    if (areaSorvete) {
+        areaSorvete.style.display = modoAtual === "sorvete" ? "block" : "none";
+    }
+    if (btnGeral) {
+        btnGeral.classList.toggle("tab-btn-active", modoAtual === "geral");
+    }
+    if (btnSorvete) {
+        btnSorvete.classList.toggle("tab-btn-active", modoAtual === "sorvete");
+    }
+}
+
+/* --- BOTÃO ESCONDER / MOSTRAR EM TODAS AS ABAS --- */
+function obterEstadoAbas() {
+    try {
+        return JSON.parse(localStorage.getItem(STORAGE_ABAS_KEY) || "{}");
+    } catch (e) {
+        return {};
+    }
+}
+
+function salvarEstadoAbas(mapaAbas) {
+    localStorage.setItem(STORAGE_ABAS_KEY, JSON.stringify(mapaAbas));
+}
+
+function aplicarEstadoVisualAba(botao, alvo, aberta) {
+    if (!botao || !alvo) return;
+    alvo.style.display = aberta ? "block" : "none";
+    botao.textContent = aberta ? "Esconder" : "Mostrar";
+    botao.classList.toggle("tab-btn-active", aberta);
+}
+
+function configurarBotoesEsconder() {
+    const estadoAbas = obterEstadoAbas();
+    const botoes = document.querySelectorAll(".toggle-aba-btn[data-target]");
+
+    botoes.forEach(btn => {
+        const targetId = btn.getAttribute("data-target");
+        const alvo = document.getElementById(targetId);
+        if (!alvo) return;
+
+        const aberta = estadoAbas[targetId] !== false;
+        aplicarEstadoVisualAba(btn, alvo, aberta);
+
+        btn.addEventListener("click", () => {
+            const novoEstado = alvo.style.display === "none";
+            aplicarEstadoVisualAba(btn, alvo, novoEstado);
+            const atual = obterEstadoAbas();
+            atual[targetId] = novoEstado;
+            salvarEstadoAbas(atual);
+        });
+    });
+}
 
 /* --- GERENCIAMENTO DE FREEZERS E SORVETES (ORGANIZAÇÃO + LOCALIZAÇÃO) --- */
 function freezersPadrao() {
@@ -288,8 +370,8 @@ function renderizarFreezers() {
 
         const btnToggle = document.createElement("button");
         btnToggle.type = "button";
-        btnToggle.className = `freezer-toggle-btn ${freezer.aberto ? "tab-btn-active" : ""}`;
-        btnToggle.textContent = freezer.aberto ? "Esconder" : "Abrir";
+        btnToggle.className = `toggle-aba-btn ${freezer.aberto ? "tab-btn-active" : ""}`;
+        btnToggle.textContent = freezer.aberto ? "Esconder" : "Mostrar";
         btnToggle.addEventListener("click", (e) => {
             e.stopPropagation();
             alternarFreezer(freezer.id);
