@@ -15,16 +15,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCriarFreezer = document.getElementById("btn-criar-freezer");
     const novoFreezerNome = document.getElementById("novo-freezer-nome");
     const filtroSorvete = document.getElementById("filtro-sorvete");
+    const btnToggleSecaoSorvetes = document.getElementById("btn-toggle-secao-sorvetes");
 
     estadoFreezers = carregarEstadoFreezers();
 
     // Renderiza os itens customizados e freezers de sorvetes ao iniciar
     renderizarItensCustomizados();
+    atualizarBotaoSecaoSorvetes();
     renderizarFreezers();
     renderizarResumoSorvetes();
 
     // Carrega o histórico anterior registrado no painel superior
     carregarHistoricoAnterior();
+
+    if (btnToggleSecaoSorvetes) {
+        btnToggleSecaoSorvetes.addEventListener("click", alternarSecaoSorvetes);
+    }
 
     if (btnCriarFreezer) {
         btnCriarFreezer.addEventListener("click", criarFreezer);
@@ -102,6 +108,7 @@ function freezersPadrao() {
     }
 
     return {
+        secaoAberta: true,
         freezers: [
             {
                 id: "freezer_1",
@@ -120,6 +127,9 @@ function carregarEstadoFreezers() {
         const parsed = JSON.parse(salvo);
         if (!parsed || !Array.isArray(parsed.freezers) || parsed.freezers.length === 0) {
             return freezersPadrao();
+        }
+        if (typeof parsed.secaoAberta !== "boolean") {
+            parsed.secaoAberta = true;
         }
         return parsed;
     } catch (e) {
@@ -143,6 +153,24 @@ function salvarEstadoFreezers(freezerIdFeedback = null) {
     }
 }
 
+function atualizarBotaoSecaoSorvetes() {
+    const btn = document.getElementById("btn-toggle-secao-sorvetes");
+    const conteudo = document.getElementById("sorvetes-conteudo-colapsavel");
+    if (!btn || !conteudo || !estadoFreezers) return;
+
+    const aberta = estadoFreezers.secaoAberta !== false;
+    conteudo.style.display = aberta ? "block" : "none";
+    btn.textContent = aberta ? "Esconder" : "Mostrar";
+    btn.classList.toggle("tab-btn-active", aberta);
+}
+
+function alternarSecaoSorvetes() {
+    if (!estadoFreezers) return;
+    estadoFreezers.secaoAberta = !(estadoFreezers.secaoAberta !== false);
+    salvarEstadoFreezers();
+    atualizarBotaoSecaoSorvetes();
+}
+
 function criarFreezer() {
     const inputNome = document.getElementById("novo-freezer-nome");
     const nomeDigitado = (inputNome?.value || "").trim();
@@ -151,6 +179,7 @@ function criarFreezer() {
 
     const novoId = `freezer_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
 
+    estadoFreezers.secaoAberta = true;
     estadoFreezers.freezers.push({
         id: novoId,
         nome: nomeFinal,
@@ -160,6 +189,7 @@ function criarFreezer() {
 
     if (inputNome) inputNome.value = "";
     salvarEstadoFreezers();
+    atualizarBotaoSecaoSorvetes();
     renderizarFreezers();
     document.getElementById(`novo-sabor-${novoId}`)?.focus();
 }
@@ -244,7 +274,7 @@ function renderizarFreezers() {
         const box = document.createElement("div");
         box.className = "freezer-card";
 
-        // Cabeçalho clicável para abrir/esconder
+        // Cabeçalho clicável para abrir/esconder + botão explícito à direita
         const header = document.createElement("div");
         header.className = "freezer-header";
 
@@ -258,8 +288,12 @@ function renderizarFreezers() {
 
         const btnToggle = document.createElement("button");
         btnToggle.type = "button";
-        btnToggle.className = "btn-add-item";
+        btnToggle.className = `freezer-toggle-btn ${freezer.aberto ? "tab-btn-active" : ""}`;
         btnToggle.textContent = freezer.aberto ? "Esconder" : "Abrir";
+        btnToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            alternarFreezer(freezer.id);
+        });
 
         header.appendChild(infoLeft);
         header.appendChild(btnToggle);
