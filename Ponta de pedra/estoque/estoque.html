@@ -235,4 +235,90 @@
                         </div>
                         <div class="item-card">
                             <label for="taca_ouro_branco">Ouro Branco</label>
-                            <input type="number" id="taca_ouro_br
+                            <input type="number" id="taca_ouro_branco" data-name="Taça Ouro Branco" min="0" placeholder="0">
+                        </div>
+                        <div class="item-card">
+                            <label for="taca_morango">Morango</label>
+                            <input type="number" id="taca_morango" data-name="Taça Morango" min="0" placeholder="0">
+                        </div>
+                        <div class="item-card">
+                            <label for="taca_oreo">Oreo</label>
+                            <input type="number" id="taca_oreo" data-name="Taça Oreo" min="0" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tortas -->
+                <div class="sub-group">
+                    <h4>Tortas</h4>
+                    <div class="items-grid">
+                        <div class="item-card">
+                            <label for="torta_maracuja">Maracujá</label>
+                            <input type="number" id="torta_maracuja" data-name="Torta Maracujá" min="0" placeholder="0">
+                        </div>
+                        <div class="item-card">
+                            <label for="torta_ninho_nutella">Ninho c/ Nutella</label>
+                            <input type="number" id="torta_ninho_nutella" data-name="Torta Ninho c/ Nutella" min="0" placeholder="0">
+                        </div>
+                        <div class="item-card">
+                            <label for="torta_sensacao">Sensação</label>
+                            <input type="number" id="torta_sensacao" data-name="Torta Sensação" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <!-- Área para novas tortas -->
+                    <div class="items-grid" id="custom-tortas"></div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-torta-input" placeholder="Nova Torta...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('tortas', 'add-torta-input')">+ Adicionar Torta</button>
+                    </div>
+                </div>
+
+                <!-- Bolos -->
+                <div class="sub-group">
+                    <h4>Bolos</h4>
+                    <div class="items-grid">
+                        <div class="item-card">
+                            <label for="bolo_bem_casado">Bem Casado</label>
+                            <input type="number" id="bolo_bem_casado" data-name="Bolo Bem Casado" min="0" placeholder="0">
+                        </div>
+                    </div>
+                    <!-- Área para novos bolos -->
+                    <div class="items-grid" id="custom-bolos"></div>
+                    <div class="add-custom-wrapper">
+                        <input type="text" id="add-bolo-input" placeholder="Novo Bolo...">
+                        <button type="button" class="btn-add-item" onclick="adicionarItemCustomizado('bolos', 'add-bolo-input')">+ Adicionar Bolo</button>
+                    </div>
+                </div>
+
+                <!-- Outros -->
+                <div class="sub-group">
+                    <h4>Outros</h4>
+                    <div class="items-grid">
+                        <div class="item-card">
+                            <label for="outro_pudim">Pudim</label>
+                            <input type="number" id="outro_pudim" data-name="Pudim" min="0" placeholder="0">
+                        </div>
+                        <div class="item-card">
+                            <label for="outro_donuts">Donuts</label>
+                            <input type="number" id="outro_donuts" data-name="Donuts" min="0" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTÕES DE AÇÃO -->
+            <div class="actions-wrapper">
+                <button type="button" id="btnWhatsapp" class="btn btn-whatsapp">📱 Enviar via WhatsApp</button>
+                <button type="button" id="btnSalvar" class="btn btn-salvar">💾 Salvar Apenas no Histórico</button>
+                <button type="button" id="btnLimpar" class="btn btn-limpar">🗑️ Limpar Campos</button>
+            </div>
+        </form>
+
+        <div class="back-home-container">
+            <a href="../PDP.html" class="back-btn">&larr; VOLTAR AO MENU DE SETORES</a>
+        </div>
+    </div>
+
+    <script src="estoque.js"></script>
+</body>
+</html>
